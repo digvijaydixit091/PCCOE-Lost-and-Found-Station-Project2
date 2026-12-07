@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eef1f7">
+<title>PCET Foundly — Campus Lost & Found</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ac:#0066d6;--tx:#1d1d1f;--mu:#62626a;--line:#0000001a;--glass:#ffffffb8;--found:#1b7a37;--lost:#b35300;
+--wall:radial-gradient(900px 600px at 10% 0,#bcd7ff,transparent 70%),radial-gradient(800px 600px at 100% 15%,#e6d4ff,transparent 70%),radial-gradient(900px 700px at 50% 100%,#ffdfd0,transparent 70%),#eef1f7}
+*{box-sizing:border-box}html{scroll-behavior:smooth;color-scheme:light}
+body{margin:0;color:var(--tx);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;padding-bottom:110px;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--wall)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.glass{background:var(--glass);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%)}
+.menubar{position:sticky;top:0;z-index:20;height:32px;display:flex;align-items:center;gap:20px;padding:0 16px;font-size:13px;border-bottom:1px solid var(--line)}
+.menubar b{font-weight:700}.menubar button,.menubar a{background:none;border:0;padding:2px 8px;border-radius:5px}.menubar button:hover,.menubar a:hover{background:#0000000f}
+.sp{flex:1}
+main{width:min(1080px,calc(100% - 28px));margin:28px auto;display:grid;gap:26px}
+.win{border:1px solid #ffffffcc;border-radius:12px;box-shadow:0 0 0 1px var(--line),0 22px 50px #1f2a4426;overflow:hidden;scroll-margin-top:46px}
+.title{display:grid;grid-template-columns:70px 1fr 70px;align-items:center;height:40px;padding:0 13px;border-bottom:1px solid var(--line);font-weight:600;font-size:13px;text-align:center}
+.lights{display:flex;gap:8px}.lights button{width:12px;height:12px;border-radius:50%;border:1px solid #0000001f;padding:0;font:700 9px/10px system-ui;color:transparent}
+.lights:hover button{color:#0009}.lights button:nth-child(1){background:#ff5f57}.lights button:nth-child(2){background:#febc2e}.lights button:nth-child(3){background:#28c840}
+.win.min>:not(.title){display:none}
+.win.zoom{position:fixed;inset:40px 12px 12px;z-index:25;overflow:auto;background:#f8f9fcf7}
+.win.gone{display:none}
+.hero{padding:48px 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+h1{font-size:clamp(38px,5.5vw,62px);line-height:1.04;letter-spacing:-.035em;margin:0 0 16px}
+h2{letter-spacing:-.02em;margin:0 0 4px}
+.lead{color:var(--mu);font-size:17px;margin:0 0 24px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 16px;font-weight:600;box-shadow:0 1px 2px #0000001a;display:inline-block}
+.btn:active{filter:brightness(.94)}.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.stats{display:grid;gap:12px}.stat{background:#ffffffcc;border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:flex;gap:16px;align-items:center}
+.stat strong{font-size:30px;min-width:56px;color:var(--ac)}.stat span{color:var(--mu);font-size:13px}
+.finder{display:grid;grid-template-columns:190px 1fr}
+.side{padding:14px 10px;border-right:1px solid var(--line);background:#eef0f580}
+.side h4{margin:10px 8px 4px;font-size:11px;color:var(--mu)}
+.side button{display:flex;justify-content:space-between;width:100%;border:0;background:none;padding:5px 9px;border-radius:6px;text-align:left;font-size:13px}
+.side button.on{background:#0000001a;font-weight:600}.side small{color:var(--mu)}
+.pane{background:#fff;min-width:0;min-height:420px}
+.tools{display:flex;gap:10px;padding:12px;border-bottom:1px solid var(--line)}
+.tools input{flex:1;min-width:0;border:1px solid var(--line);background:#f3f4f6;border-radius:8px;padding:7px 12px}
+.seg{display:flex;background:#e9eaee;border-radius:8px;padding:2px}.seg button{border:0;background:none;border-radius:6px;padding:3px 12px;font-size:13px}.seg .on{background:#fff;box-shadow:0 1px 3px #0002}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;padding:14px}
+.card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 26px #00000018}
+.art{border:0;padding:0;height:120px;font-size:50px;background:linear-gradient(#f7f8fb,#e9ecf3);display:grid;place-items:center;overflow:hidden}
+.art img{width:100%;height:100%;object-fit:cover}
+.body{padding:11px 13px;flex:1;display:flex;flex-direction:column;gap:4px}.body h3{margin:0;font-size:15px}.body p{margin:0;font-size:12.5px;color:var(--mu)}
+.tag{align-self:flex-start;font-size:11px;font-weight:700;border-radius:20px;padding:1px 9px}.tag.found{color:var(--found);background:#e3f5e7}.tag.lost{color:var(--lost);background:#fff0df}.tag.done{color:#4b4b52;background:#ececef}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;font-size:11.5px;color:var(--mu);gap:8px}
+.link{border:0;background:none;padding:0;color:var(--ac);font-weight:600;font-size:13px}
+.grid.list{grid-template-columns:1fr;gap:8px}.list .card{flex-direction:row}.list .art{width:76px;height:auto;flex:none;font-size:30px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mu);padding:60px 10px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:22px}
+.step{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}.step i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ac);color:#fff;font-style:normal;font-weight:700}.step p{color:var(--mu);margin:0;font-size:13.5px}
+footer{text-align:center;font-size:12px;color:#4a4a52;width:min(760px,calc(100% - 28px));margin:auto}
+.dock{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:26;display:flex;align-items:flex-end;gap:8px;padding:8px 10px;border-radius:20px;border:1px solid #ffffffaa;box-shadow:0 10px 30px #0000002e;height:70px}
+.dock button{position:relative;width:var(--s,52px);height:var(--s,52px);flex:none;border:0;border-radius:24%;font-size:calc(var(--s,52px)*.52);padding:0;box-shadow:0 2px 6px #0003;transition:width .1s,height .1s}
+.dock button span{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:#fffffff2;border:1px solid var(--line);border-radius:6px;font-size:12px;padding:2px 9px;white-space:nowrap;opacity:0;pointer-events:none}
+.dock button:hover span,.dock button:focus-visible span{opacity:1}
+.back{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:16px;background:#1d1d1f33}
+.back.open{display:grid}
+.sheet{width:min(460px,100%);max-height:88vh;overflow:auto;border-radius:14px;box-shadow:0 30px 80px #0005;background:#f6f7faf5;animation:pop .22s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{from{transform:scale(.86);opacity:0}}
+.pad{padding:18px 22px 22px}
+label{display:block;font-size:12px;font-weight:600;margin:11px 0 4px}
+.pad input,.pad select,.pad textarea{width:100%;border:1px solid #00000026;background:#fff;border-radius:7px;padding:8px 10px}
+.hint{font-size:12px;color:var(--mu)}
+.spot{align-self:start;margin-top:14vh;width:min(600px,100%)}
+.spot>input{width:100%;border:0;background:none;padding:17px 20px;font-size:21px;outline:0}
+.spot ul{list-style:none;margin:0;padding:8px;border-top:1px solid var(--line);max-height:320px;overflow:auto}
+.spot li{padding:8px 12px;border-radius:7px;cursor:pointer}.spot li.on{background:var(--ac);color:#fff}
+.big{height:240px;font-size:110px;width:100%}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}.swatches button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #0003}.swatches button.on{box-shadow:0 0 0 3px var(--tx)}
+.swatches.walls button{width:66px;height:44px;border-radius:8px}
+.notes{position:fixed;top:42px;right:12px;z-index:60;display:grid;gap:8px;width:min(320px,calc(100% - 24px))}
+.note{border-radius:14px;padding:11px 14px;box-shadow:0 12px 30px #0002;border:1px solid #fff;font-size:13px;animation:slide .35s}
+@keyframes slide{from{transform:translateX(110%)}}
+.confetti{position:fixed;top:-12px;width:8px;height:14px;z-index:70;pointer-events:none}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:28px 20px}.finder{grid-template-columns:1fr}.side{display:flex;gap:4px;overflow:auto;border-right:0;border-bottom:1px solid var(--line)}.side h4{display:none}.side button{width:auto;white-space:nowrap;gap:6px}.steps{grid-template-columns:1fr}.menubar .opt{display:none}.dock{gap:6px;height:62px}.dock button{--s:44px!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav class="menubar glass" aria-label="Menu bar">
+  <b>⌕ Foundly</b><a class="opt" href="#items">Browse</a><a class="opt" href="#how">How it works</a><a class="opt" href="#about">About</a>
+  <span class="sp"></span>
+  <button data-act="spot" aria-label="Spotlight search">🔍 <span class="opt">Ctrl K</span></button>
+  <button data-act="control" aria-label="Appearance">🎛️</button>
+  <span id="clock"></span>
+</nav>
+
+<main>
+  <section class="win glass" id="about">
+    <div class="title"><div class="lights"></div><span>Welcome — PCCOE</span></div>
+    <div class="hero">
+      <div>
+        <h1>Lost and Found Station</h1>
+        <p class="lead">A simple place for our college community to post lost and found items. Search recent posts, share what you found, and help good things find their way home.</p>
+        <div class="row"><button class="btn p" data-act="post">＋ Report an item</button><a class="btn" href="#items">Explore listings</a></div>
+        <p class="hint">Made for <b>Pimpri Chinchwad College of Engineering</b></p>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="s-items">12</strong><span>items shared this month</span></div>
+        <div class="stat"><strong id="s-done">8</strong><span>items reunited with owners</span></div>
+        <div class="stat"><strong>🤝</strong><span>A community looking out for each other</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="win glass" id="items">
+    <div class="title"><div class="lights"></div><span>Campus Board</span></div>
+    <div class="finder">
+      <aside class="side" id="side"></aside>
+      <div class="pane">
+        <div class="tools">
+          <input id="search" type="search" placeholder="Search items, places, details…" aria-label="Search listings">
+          <div class="seg" id="view"><button data-v="grid" class="on" aria-label="Grid view">▦</button><button data-v="list" aria-label="List view">☰</button></div>
+        </div>
+        <div class="grid" id="grid" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="win glass" id="how">
+    <div class="title"><div class="lights"></div><span>A good deed in 3 steps</span></div>
+    <div class="steps">
+      <article class="step"><i>1</i><h3>Post what you know</h3><p>Share a short description, where the item was seen, and whether it is lost or found. Leave out private details.</p></article>
+      <article class="step"><i>2</i><h3>Search the board</h3><p>Browse recent posts or use search and filters to narrow things down.</p></article>
+      <article class="step"><i>3</i><h3>Arrange a safe handoff</h3><p>Contact the campus office or meet at a public campus desk to verify and return the item.</p></article>
+    </div>
+  </section>
+</main>
+
+<footer><p><b>Pimpri Chinchwad College of Engineering</b><br>Lost and Found Station · Created by <b>Digvijay Dixit</b><br>© 2026 Foundly. Demo posts save on this device only; they do not sync between users. Add an approved contact method before publishing.</p></footer>
+
+<div class="dock glass" id="dock" aria-label="Dock">
+  <button data-act="top" style="background:#dbeaff"><span>Home</span>🏠</button>
+  <button data-act="board" style="background:#d8f0ff"><span>Board</span>🗂️</button>
+  <button data-act="post" style="background:#dff6e2"><span>New post</span>➕</button>
+  <button data-act="spot" style="background:#eee4ff"><span>Spotlight</span>🔍</button>
+  <button data-act="lucky" style="background:#fff1cf"><span>Surprise me</span>🎲</button>
+  <button data-act="control" style="background:#ececf0"><span>Appearance</span>🎛️</button>
+</div>
+
+<div class="back" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="sheet">
+  <div class="title"><div class="lights"></div><span id="m-title"></span></div><div class="pad" id="m-body"></div>
+</div></div>
+<div class="back" id="spot" role="dialog" aria-modal="true" aria-label="Spotlight"><div class="sheet spot">
+  <input id="si" placeholder="Spotlight Search" aria-label="Spotlight Search" autocomplete="off"><ul id="sl"></ul>
+</div></div>
+<div class="notes" id="notes" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const starter=[
+ ['Silver water bottle','found','other','Sports Centre','Today · 9:15 AM','🥤','Silver bottle with a small mountain sticker.'],
+ ['Calculus notebook','lost','books','Maths Block, Room 204','Today · 8:40 AM','📓','Blue cover with handwritten lecture notes.'],
+ ['Wireless earbuds case','found','tech','Student Café','Yesterday · 2:30 PM','🎧','White case, no earbuds inside.'],
+ ['Canvas tote bag','lost','accessories','Auditorium','Nov 26 · 4:00 PM','👜','Natural canvas bag with a small flower print.'],
+ ['Student ID holder','found','accessories','Main Library','Nov 25 · 1:10 PM','🪪','Green lanyard. Please verify with campus staff.'],
+ ['Physics lab manual','lost','books','Science Block','Nov 24 · 11:45 AM','📗','Name is written inside the front cover.']
+].map(([name,type,category,place,date,emoji,details])=>({name,type,category,place,date,emoji,details}));
+let posts=load('pccoe-foundly-posts',[]);if(!Array.isArray(posts))posts=[];
+let done=load('pccoe-foundly-done',[]);if(!Array.isArray(done))done=[];
+const all=()=>[...posts,...starter];
+const key=i=>i.name+'|'+i.place+'|'+i.date+'|'+(i.id||'');
+const isDone=i=>done.includes(key(i));
+const cats={accessories:['👜','Accessories'],books:['📘','Books & notes'],tech:['🎧','Electronics'],other:['📦','Other']};
+const art=i=>/^data:image\/jpeg;base64,[\w+\/=]+$/.test(i.photo||'')?`<img src="${i.photo}" alt="">`:esc(i.emoji||'📦');
+const tag=i=>isDone(i)?'<span class="tag done">✓ Reunited</span>':`<span class="tag ${i.type==='found'?'found':'lost'}">${i.type==='found'?'Found':'Lost'}</span>`;
+
+/* board */
+let f='all',shown=[];
+const filters=[['Board'],['all','🗂 All posts'],['lost','🟠 Lost'],['found','🟢 Found'],['done','✅ Reunited'],['Categories'],...Object.entries(cats).map(([k,v])=>[k,v[0]+' '+v[1]])];
+const match=(i,k)=>k==='all'||(k==='done'?isDone(i):k==='lost'||k==='found'?i.type===k&&!isDone(i):i.category===k);
+function render(){
+  const q=$('#search').value.trim().toLowerCase();
+  $('#side').innerHTML=filters.map(([k,l])=>l?`<button data-f="${k}" class="${f===k?'on':''}">${l}<small>${all().filter(i=>match(i,k)).length}</small></button>`:`<h4>${k}</h4>`).join('');
+  shown=all().filter(i=>match(i,f)&&`${i.name} ${i.place} ${i.details}`.toLowerCase().includes(q));
+  $('#grid').innerHTML=shown.map((i,n)=>`<article class="card"><button class="art" data-look="${n}" aria-label="Quick Look: ${esc(i.name)}">${art(i)}</button><div class="body">${tag(i)}<h3>${esc(i.name)}</h3><p>📍 ${esc(i.place)}</p><p>${esc(i.details||'No extra details shared.')}</p><div class="foot"><span>${esc(i.date)}</span>${isDone(i)?'':`<button class="link" data-claim="${n}">${i.type==='found'?'This is mine':'I found it'}</button>`}</div></div></article>`).join('')||'<div class="empty">No matching posts. Try a different search or add one.</div>';
+  $('#s-items').textContent=12+posts.length;$('#s-done').textContent=8+done.length;
+}
+$('#side').onclick=e=>{const b=e.target.closest('[data-f]');if(b){f=b.dataset.f;render()}};
+$('#search').oninput=render;
+$('#view').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$$('#view button').forEach(x=>x.classList.toggle('on',x===b));$('#grid').classList.toggle('list',b.dataset.v==='list')};
+$('#grid').onclick=e=>{const l=e.target.closest('[data-look]'),c=e.target.closest('[data-claim]');if(l)quickLook(shown[l.dataset.look]);if(c)claim(shown[c.dataset.claim])};
+
+/* windows & sheets */
+let opener;
+function sheet(title,html){if(!$('.back.open'))opener=document.activeElement;closeAll(false);$('#m-title').textContent=title;$('#m-body').innerHTML=html;$('#modal').classList.add('open');$('#modal .lights button').focus()}
+function closeAll(restore=true){const was=$('.back.open');$$('.back').forEach(b=>b.classList.remove('open'));if(restore&&was)opener?.focus()}
+function notify(msg){const n=document.createElement('div');n.className='note glass';n.innerHTML=`<b>Foundly</b><br>${esc(msg)}`;$('#notes').append(n);setTimeout(()=>n.remove(),4200)}
+$$('.lights').forEach(l=>{
+  const inModal=l.closest('#modal'),w=l.closest('.win');
+  l.innerHTML=inModal?'<button aria-label="Close">×</button>':'<button aria-label="Close window">×</button><button aria-label="Minimise window">−</button><button aria-label="Zoom window">+</button>';
+  const [c,m,z]=l.children;
+  if(inModal){c.onclick=()=>closeAll();return}
+  c.onclick=()=>{w.classList.add('gone');notify('Window closed. Click Home or Board in the Dock to bring it back.')};
+  m.onclick=()=>{w.classList.remove('zoom');w.classList.toggle('min')};
+  z.onclick=()=>{w.classList.remove('min');w.classList.toggle('zoom')};
+});
+$$('.back').forEach(b=>b.onclick=e=>{if(e.target===b)closeAll()});
+function go(id){const w=$(id);$$('.win.zoom').forEach(x=>x.classList.remove('zoom'));w.classList.remove('gone','min');w.scrollIntoView()}
+$$('.menubar a').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.getAttribute('href'))});
+$('.hero a').onclick=e=>{e.preventDefault();go('#items')};
+
+function quickLook(i){
+  sheet(i.name,`<div class="art big">${art(i)}</div><p>${tag(i)}</p><p><b>📍 ${esc(i.place)}</b><br><span class="hint">${esc(i.date)}</span></p><p>${esc(i.details||'No extra details shared.')}</p><div class="row">${isDone(i)?'':'<button class="btn p" id="q-claim"></button><button class="btn" id="q-done">🎉 Mark as reunited</button>'}</div>`);
+  if(isDone(i))return;
+  $('#q-claim').textContent=i.type==='found'?'This is mine':'I found it';
+  $('#q-claim').onclick=()=>claim(i);
+  $('#q-done').onclick=()=>{done.push(key(i));save('pccoe-foundly-done',done);closeAll();render();confetti();notify(i.name+' is back with its owner!')};
+}
+function claim(i){
+  const text=i.type==='found'?`Hi, I think the "${i.name}" found at ${i.place} is mine. I can describe a detail to verify it. Can we meet at the campus office?`:`Hi, I think I found your "${i.name}" (reported at ${i.place}). Can we meet at the campus office to verify it?`;
+  sheet('New message',`<label for="msg">Your message</label><textarea id="msg" rows="5">${esc(text)}</textarea><p class="hint">This demo cannot send messages. Copy it and share it through the campus office.</p><button class="btn p" id="copy">Copy message</button>`);
+  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#msg').value);notify('Message copied.')}catch(e){$('#msg').select();notify('Press Ctrl+C to copy.')}};
+}
+
+/* new post, with photo + smart match */
+const shrink=file=>new Promise(res=>{if(!file||!file.size)return res('');const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.7))};im.onerror=()=>res('');im.src=u});
+const words=s=>String(s).toLowerCase().match(/[a-z]{3,}/g)?.filter(w=>!['the','and','with','small'].includes(w))||[];
+function matches(p){const mine=new Set(words(p.name+' '+p.details));return all().filter(i=>i.type!==p.type&&!isDone(i)&&words(i.name+' '+i.details).some(w=>mine.has(w))).slice(0,3)}
+function newPost(){
+  sheet('New post',`<form id="form">
+  <label for="n">Item name</label><input id="n" name="name" required maxlength="55" placeholder="e.g. Blue water bottle">
+  <label for="t">Post type</label><select id="t" name="type"><option value="found">I found this</option><option value="lost">I lost this</option></select>
+  <label for="c">Category</label><select id="c" name="category">${Object.entries(cats).reverse().map(([k,v])=>`<option value="${k}">${v[1]}</option>`).join('')}</select>
+  <label for="p">Campus location</label><input id="p" name="place" required maxlength="45" placeholder="e.g. Main library">
+  <label for="d">Helpful details</label><textarea id="d" name="details" maxlength="130" placeholder="Colour, brand, or a safe identifying detail"></textarea>
+  <label for="ph">Photo (optional)</label><input id="ph" name="photo" type="file" accept="image/*">
+  <p class="hint">Do not post phone numbers, student IDs or other private information. Saved on this device only.</p>
+  <button class="btn p" style="width:100%">Publish listing</button></form>`);
+  $('#n').focus();
+  $('#form').onsubmit=async e=>{
+    e.preventDefault();e.target.querySelector('button').disabled=true;
+    const d=new FormData(e.target),p=Object.fromEntries(['name','type','category','place','details'].map(k=>[k,d.get(k)]));
+    p.photo=await shrink(d.get('photo'));p.emoji=cats[p.category][0];p.date='Just now';p.id=Date.now();
+    const found=matches(p);posts.unshift(p);
+    const ok=save('pccoe-foundly-posts',posts);
+    f='all';$('#search').value='';render();closeAll();go('#items');
+    notify(ok?'Listing added to the board.':'Could not save. The post stays until you close the page.');
+    if(found.length){sheet('Possible match',`<p>These posts look similar to yours:</p>${found.map((m,n)=>`<p><button class="btn" data-m="${n}" style="width:100%;text-align:left">${esc(m.emoji)} <b>${esc(m.name)}</b> · ${esc(m.place)}</button></p>`).join('')}`);$$('[data-m]').forEach(b=>b.onclick=()=>quickLook(found[b.dataset.m]))}
+  };
+}
+
+/* appearance */
+const accents=['#0066d6','#8944ab','#c4175c','#c93400','#1b7a37','#48484a'];
+const walls=[getComputedStyle(document.documentElement).getPropertyValue('--wall'),
+ 'linear-gradient(160deg,#cfeee6,#d6e6ff 55%,#f4f7ff)','linear-gradient(160deg,#ffe3c4,#ffd3dd 55%,#e9defc)','#f2f2f4'];
+let look=load('pccoe-foundly-look',{a:0,w:0});
+function apply(){const s=document.documentElement.style;s.setProperty('--ac',accents[look.a]||accents[0]);s.setProperty('--wall',walls[look.w]||walls[0])}
+function control(){
+  const draw=()=>{sheet('Appearance',`<label>Accent colour</label><div class="swatches">${accents.map((c,i)=>`<button data-a="${i}" class="${i===look.a?'on':''}" style="background:${c}" aria-label="Accent ${i+1}"></button>`).join('')}</div><label>Wallpaper</label><div class="swatches walls">${walls.map((w,i)=>`<button data-w="${i}" class="${i===look.w?'on':''}" style="background:${w}" aria-label="Wallpaper ${i+1}"></button>`).join('')}</div>`);
+  $$('#m-body [data-a],#m-body [data-w]').forEach(b=>b.onclick=()=>{b.dataset.a?look.a=+b.dataset.a:look.w=+b.dataset.w;save('pccoe-foundly-look',look);apply();draw()})};draw();
+}
+function confetti(){if(RM)return;for(let i=0;i<110;i++){const c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=`hsl(${Math.random()*360} 85% 58%)`;document.body.append(c);c.animate([{transform:'translateY(0) rotate(0)'},{transform:`translate(${Math.random()*160-80}px,105vh) rotate(${Math.random()*900}deg)`}],{duration:1600+Math.random()*1600,delay:Math.random()*400,easing:'ease-in',fill:'forwards'}).onfinish=()=>c.remove()}}
+
+/* actions + spotlight */
+const acts={post:newPost,spot:spotlight,control,top:()=>go('#about'),board:()=>go('#items'),
+ lucky:()=>{const a=all().filter(i=>!isDone(i));a.length?quickLook(a[Math.random()*a.length|0]):notify('Everything has been reunited!')}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)acts[b.dataset.act]()});
+let res=[],sel=0;
+function drawS(){
+  const q=$('#si').value.toLowerCase().trim();
+  res=[['➕ Report an item',newPost],['🎛️ Change appearance',control],['🎲 Surprise me',acts.lucky],['❓ How it works',()=>go('#how')],...all().map(i=>[`${i.emoji||'📦'} ${i.name} — ${i.place}`,()=>quickLook(i)])].filter(r=>r[0].toLowerCase().includes(q)).slice(0,8);
+  sel=Math.max(0,Math.min(sel,res.length-1));
+  $('#sl').innerHTML=res.map((r,n)=>`<li data-n="${n}" class="${n===sel?'on':''}">${esc(r[0])}</li>`).join('')||'<li>No results</li>';
+}
+function spotlight(){if(!$('.back.open'))opener=document.activeElement;closeAll(false);$('#spot').classList.add('open');$('#si').value='';sel=0;drawS();$('#si').focus()}
+const run=n=>{const r=res[n];if(r){closeAll();r[1]()}};
+$('#si').oninput=()=>{sel=0;drawS()};
+$('#si').onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+res.length)%(res.length||1);drawS()}else if(e.key==='Enter'){e.preventDefault();run(sel)}};
+$('#sl').onclick=e=>{const l=e.target.closest('[data-n]');if(l){e.stopPropagation();run(+l.dataset.n)}};
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();spotlight()}if(e.key==='Escape')closeAll()});
+
+/* dock magnification + clock */
+const dock=$('#dock');
+if(!RM&&matchMedia('(hover:hover)').matches){
+  dock.onpointermove=e=>{$$('#dock button').forEach(b=>{const r=b.getBoundingClientRect(),d=Math.abs(e.clientX-r.left-r.width/2);b.style.setProperty('--s',52+Math.max(0,1-d/130)*26+'px')})};
+  dock.onpointerleave=()=>$$('#dock button').forEach(b=>b.style.removeProperty('--s'));
+}
+const tick=()=>$('#clock').textContent=new Date().toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+tick();setInterval(tick,10000);apply();render();
+</script>
+</body>
+</html>
